@@ -1,0 +1,225 @@
+# Applied after the isolated Electron Host profile's local settings.
+- insert:
+    - id: embedded-hub
+      name: ./embedded-hub-plugin.mjs
+      disabled: !!js process.env.DSH_EMBEDDED_HUB === '0'
+    - id: session-memory-path
+      name: ./session-memory-path.mjs
+      disabled: !!js process.env.DSH_LONG_DESKTOP_EXPERIMENT === '1' && process.env.DSH_LONG_DESKTOP_PLAIN_HISTORY !== '1'
+
+- id: session-persistence-jsonl
+  config: !!js >-
+    process.env.DSH_LONG_DESKTOP_EXPERIMENT === '1' && process.env.DSH_LONG_DESKTOP_PLAIN_HISTORY !== '1'
+      ? { root: dshHomePath('sessions'), compression: 'zstd' }
+      : { root: dshHomePath('sessions-jsonl'), compression: 'none' }
+
+- id: authentication-token
+  disabled: true
+- id: ui-settings-account
+  disabled: true
+- id: mcp-account
+  disabled: true
+- id: ui-connector-account
+  disabled: true
+- id: web-runtime
+  config:
+    surfaceContext: false
+    openBrowser: false
+    printUrl: false
+- id: workspace-controller
+  config:
+    documentsDirectory: !!js dshHomePath('documents')
+- id: ui-plugin-manager
+  config:
+    registryProbeEnabled: false
+
+- id: spill-policy
+  config:
+    maxInlineTokens: 12500
+    maxInlineTokensByTool: !!js >-
+      process.env.DSH_HUB_OPTIMIZATION?.split(',').includes('retention') ?
+      ({ glob: 512, grep: 512, ...(process.platform === 'win32' && process.env.DSH_LONG_DESKTOP_EXPERIMENT === '1' ? { pwsh: 512 } : {}) }) : ({})
+
+- id: session-log-deepseek
+  disabled: true
+- id: plugin-package-inventory-deepseek
+  disabled: true
+- id: session-title-llm
+  disabled: true
+- id: session-telemetry-otel
+  disabled: true
+- id: desktop-product-telemetry
+  disabled: true
+- id: product-analytics
+  disabled: true
+- id: command-feedback
+  disabled: true
+- id: message-feedback
+  disabled: true
+- id: ui-message-feedback
+  disabled: true
+- id: ui-settings-session-log
+  disabled: true
+
+- id: creation-recommendations
+  disabled: true
+- id: client-ui-creation-recommendations
+  disabled: true
+- id: plugin-recommendations
+  disabled: true
+- id: client-ui-plugin-recommendations
+  disabled: true
+- id: action-cards
+  disabled: true
+- id: client-ui-action-cards
+  disabled: true
+
+- id: schedule
+  disabled: true
+- id: ui-schedule
+  disabled: true
+- id: job-controller
+  disabled: true
+- id: ui-jobs
+  disabled: true
+- id: terminal-controller
+  disabled: true
+- id: ui-sidebar-terminal
+  disabled: true
+- id: ui-settings-shell
+  disabled: true
+- id: workflow-ptc
+  disabled: true
+- id: tool-workflow
+  disabled: true
+- id: ui-workflow-run
+  disabled: true
+- id: ptc-runtime
+  disabled: true
+- id: agent-team
+  disabled: true
+- id: tool-agent-team
+  disabled: true
+- id: ui-agent-team
+  disabled: true
+- id: subagent
+  disabled: true
+- id: subagent-spawn-in-process
+  disabled: true
+- id: subagent-fork-in-process
+  disabled: true
+- id: subagent-model-selection-settings
+  disabled: true
+- id: ui-subagent
+  disabled: true
+- id: ui-settings-subagent
+  disabled: true
+- id: goal
+  disabled: true
+- id: goal-round-driver
+  disabled: true
+- id: ui-goal
+  disabled: true
+- id: ui-plan
+  disabled: true
+
+- id: web
+  disabled: true
+- id: web-search-deepseek
+  disabled: true
+- id: web-deepseek-api
+  disabled: true
+- id: web-fetch-http
+  disabled: true
+- id: tool-web
+  disabled: true
+- id: ui-settings-web-search
+  disabled: true
+- id: office-kit
+  disabled: true
+- id: workspace-dependencies
+  disabled: true
+- id: skill-office
+  disabled: true
+- id: ui-sidebar-documentpreview
+  disabled: true
+- id: ui-sidebar-browser
+  disabled: true
+- id: remote-connection
+  disabled: true
+- id: ui-account-notifications
+  disabled: true
+
+- id: cordis-inspect-providers
+  disabled: true
+- id: harness-dev-context
+  disabled: true
+- id: ui-cordis
+  disabled: true
+- id: entry-customization
+  disabled: true
+- id: ui-agent-preset
+  disabled: true
+
+- id: preset-standard
+  disabled: true
+- id: preset-ptc
+  disabled: true
+- id: preset-cordis
+  disabled: true
+- id: agent-preset-registry
+  config:
+    default: minimal
+- id: preset-minimal
+  config:
+    id: minimal
+    order: 3
+    plugins:
+      - id: persona
+        name: '@deepseek-ai/dsh-persona'
+        config:
+          prefix: You are a local workspace coding assistant.
+          complete: true
+          includeRuntimeContext: false
+      - id: agent-instructions
+        name: '@deepseek-ai/dsh-agent-instructions'
+        disabled: true
+        config:
+          maxBytes: 65536
+      - id: tool-fs
+        name: '@deepseek-ai/dsh-tool-fs'
+        config:
+          read: true
+          shortDescriptions: !!js process.env.DSH_HUB_OPTIMIZATION?.split(',').includes('declarations') === true
+          readImage: !!js process.env.DSH_LONG_DESKTOP_EXPERIMENT === '1'
+          write: true
+          edit: true
+          applyPatch: false
+      - id: long-desktop-pwsh
+        name: '@deepseek-ai/dsh-tool-pwsh'
+        disabled: !!js process.env.DSH_LONG_DESKTOP_EXPERIMENT !== '1' || process.platform !== 'win32'
+      - id: tool-fs-search
+        name: '@deepseek-ai/dsh-tool-fs-search'
+        config:
+          sampleOverCapGlobResults: false
+          shortDescriptions: !!js process.env.DSH_HUB_OPTIMIZATION?.split(',').includes('declarations') === true
+      - id: compaction
+        name: cordis:group
+        group: true
+        isolate:
+          compaction: true
+        config:
+          - id: compaction-basic
+            name: '@deepseek-ai/dsh-compaction-basic'
+            disabled: !!js process.env.DSH_BENCHMARK_WORKSPACE_SOURCES === '1'
+            config: !!js >-
+              ({ ...(process.env.DSH_BENCHMARK_RETAIN_TOKENS ? { retainTokens: Number(process.env.DSH_BENCHMARK_RETAIN_TOKENS) } : {}),
+              ...(process.env.DSH_BENCHMARK_PRESSURE_RATIO ? { thresholdRatio: Number(process.env.DSH_BENCHMARK_PRESSURE_RATIO) } : {}) })
+          - id: compaction-workspace-sources
+            name: ./workspace-source-compaction.mjs
+            disabled: !!js process.env.DSH_BENCHMARK_WORKSPACE_SOURCES !== '1'
+            config: !!js >-
+              ({ ...(process.env.DSH_BENCHMARK_RETAIN_TOKENS ? { retainTokens: Number(process.env.DSH_BENCHMARK_RETAIN_TOKENS) } : {}),
+              ...(process.env.DSH_BENCHMARK_PRESSURE_RATIO ? { thresholdRatio: Number(process.env.DSH_BENCHMARK_PRESSURE_RATIO) } : {}) })
+          - id: command-compact
+            name: '@deepseek-ai/dsh-command-compact'
